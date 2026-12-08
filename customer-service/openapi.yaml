@@ -1,0 +1,123 @@
+openapi: 3.1.0
+info:
+  title: customer-service
+  description: "Customer registration, login and JWT issuing"
+  version: v1
+servers:
+- url: http://localhost:8081
+security:
+- bearerAuth: []
+paths:
+  /api/customers:
+    post:
+      tags:
+      - customer-controller
+      summary: Register a new customer
+      operationId: register
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterCustomerRequest"
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CustomerResponse"
+      security: []
+  /api/auth/login:
+    post:
+      tags:
+      - auth-controller
+      summary: Exchange email and password for an access token
+      operationId: login
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+      security: []
+  /api/customers/me:
+    get:
+      tags:
+      - customer-controller
+      summary: The authenticated customer
+      operationId: me
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CustomerResponse"
+components:
+  schemas:
+    RegisterCustomerRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+          minLength: 0
+        password:
+          type: string
+          maxLength: 72
+          minLength: 8
+        fullName:
+          type: string
+          maxLength: 200
+          minLength: 0
+      required:
+      - email
+      - fullName
+      - password
+    CustomerResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+        fullName:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          minLength: 1
+        password:
+          type: string
+          minLength: 1
+      required:
+      - email
+      - password
+    LoginResponse:
+      type: object
+      properties:
+        accessToken:
+          type: string
+        expiresIn:
+          type: integer
+          format: int64
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
